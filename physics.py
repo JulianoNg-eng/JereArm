@@ -1,33 +1,41 @@
+def analyze_joints(joints, load_mass):
+    results = []
 
+    for i, joint in enumerate(joints):
+        total_torque = 0.0
+        distance = 0.0
 
-def can_motor_handle(motor_torque, motor_weight, arm_length, arm_weight, load_mass):
-    # Convert the values into Newtons
-    load_weight = load_mass * 9.81  # Convert mass to weight (N)
-    arm_weight_force = arm_weight * 9.81  # Convert arm weight to force (N)
+        for j, segment in enumerate(joints[i:]):
+            centroid_distance = distance + segment["arm_length"] / 200.0 # convert to meters
+            full_distance = distance + segment["arm_length"] / 100.0 # convert to meters
 
-    torque_from_load = load_weight * (arm_length / 100)  # Torque due to the load
-    torque_from_arm = arm_weight_force * (arm_length / 200)  # Torque due to the arm's own weight
-    total_torque = torque_from_load + torque_from_arm  # Total torque the motor needs to handle
+            total_torque += segment["arm_mass"] * 9.81 * centroid_distance
 
-    # Motor Torque in Nm
-    motor_torque_nm = motor_torque * (9.81 / 100)  # Convert kg/cm to Nm
+            if j + 1 < len(joints[i:]):
+                next_motor = joints[i:][j + 1]
+                total_torque += next_motor["motor_mass"] * 9.81 * full_distance
 
-    # Check if the motor can handle the total torque
-    print(f"Torque from load: {torque_from_load:.2f} Nm"
-          f"\nTorque from arm: {torque_from_arm:.2f} Nm"
-          f"\nTotal torque required: {total_torque:.2f} Nm"
-          f"\nMotor torque: {motor_torque_nm:.2f} Nm")
-    if motor_torque_nm >= total_torque:
-        return True
-    else:
-        return False
-    
+            distance = full_distance
+        
+        total_torque += load_mass * 9.81 * distance
 
-motor_torque = 25      # kg/cm
-motor_weight = 2.0     # kg
-arm_length = 30        # cm
-arm_weight = 0.3       # kg
-load_mass = 1.0        # kg
+        motor_torque = joint["motor_torque"] * 9.81 / 100.0 # convert to Nm
+        if motor_torque < total_torque:
+            results.append(f"Joint {i + 1} fails: Required torque {total_torque:.2f} Nm exceeds motor torque {motor_torque:.2f} Nm.")
+        else:
+            results.append(f"Joint {i + 1} passes: Required torque {total_torque:.2f} Nm is within motor torque {motor_torque:.2f} Nm.")
+        
+    return results
 
-result = can_motor_handle(motor_torque, motor_weight, arm_length, arm_weight, load_mass)
-print(result)
+            
+joints = [
+    {"motor_torque": 25, "motor_mass": 2.0, "arm_length": 30, "arm_mass": 0.3},
+    {"motor_torque": 25, "motor_mass": 1.0, "arm_length": 20, "arm_mass": 0.2},
+    {"motor_torque": 25, "motor_mass": 0.5, "arm_length": 15, "arm_mass": 0.1},
+]
+
+load_mass = 1.0 # kg
+
+results = analyze_joints(joints, load_mass)
+for result in results:
+    print(result)
