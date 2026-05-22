@@ -57,7 +57,7 @@ export default function JointTable({
   joints, loadMass, gripperEnabled, gripper,
   onNumJointsChange, onUpdateJoint, onLoadMassChange,
   onGripperToggle, onGripperChange,
-  onSaveToStorage, onSaveToFile, onLoadFromFile,
+  onSaveToStorage, onSaveToFile, onLoadFromFile, onReset,
 }) {
   const fileInputRef = useRef()
 
@@ -184,6 +184,7 @@ export default function JointTable({
         <button className="primary" onClick={onSaveToStorage}>Save to Browser</button>
         <button onClick={onSaveToFile}>Save to File</button>
         <button onClick={() => fileInputRef.current.click()}>Load from File</button>
+        <button onClick={onReset}>Reset to Default</button>
         <input ref={fileInputRef} type="file" accept=".json" style={{ display: 'none' }}
           onChange={onLoadFromFile} />
       </div>
