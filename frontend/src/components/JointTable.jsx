@@ -37,11 +37,6 @@ function GearParams({ joint, onChange }) {
         style={{ flex: 1, minWidth: 0 }} />
     </div>
   )
-  if (joint.gear_type === 'harmonic') return (
-    <input type="number" placeholder="Teeth" value={joint.n_teeth ?? ''} step={1} min={1}
-      onChange={e => onChange('n_teeth', parseInt(e.target.value) || null)}
-      style={{ width: 60, minWidth: 0 }} />
-  )
   return <span style={{ color: '#555', fontSize: 11 }}>—</span>
 }
 
@@ -131,7 +126,6 @@ export default function JointTable({
                     onChange={e => onUpdateJoint(i, 'gear_type', e.target.value)}>
                     <option value="cycloidal">Cycloidal</option>
                     <option value="planetary">Planetary</option>
-                    <option value="harmonic">Harmonic</option>
                     <option value="direct">Direct</option>
                   </select>
                 </TD>

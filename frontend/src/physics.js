@@ -12,9 +12,6 @@ function gearOutputTorque(joint) {
     const n_ring = joint.n_ring ?? 72
     const n_sun = joint.n_sun ?? 24
     ratio = 1 + n_ring / n_sun
-  } else if (gear_type === 'harmonic') {
-    const n_teeth = joint.n_teeth ?? 100
-    ratio = n_teeth / (n_teeth - 2)
   } else {
     ratio = 1.0 // direct drive
   }
