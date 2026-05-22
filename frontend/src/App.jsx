@@ -3,6 +3,7 @@ import './App.css'
 import JointTable from './components/JointTable'
 import ArmCanvas from './components/ArmCanvas'
 import Results from './components/Results'
+import { analyzeJoints, maxPayload } from './physics'
 
 const DEFAULT_JOINT = {
   motor_torque: 25,
@@ -34,24 +35,13 @@ export default function App() {
   const stateRef = useRef()
   stateRef.current = { joints, loadMass, gripperEnabled, gripper }
 
-  // Debounced auto-calculate on any input change
+  // Auto-calculate on any input change
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      const { joints, loadMass, gripperEnabled, gripper } = stateRef.current
-      try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/analyze`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            joints,
-            load_mass: loadMass,
-            gripper: gripperEnabled ? gripper : null,
-          }),
-        })
-        if (res.ok) setResults(await res.json())
-      } catch (_) {}
-    }, 100)
-    return () => clearTimeout(timer)
+    const { joints, loadMass, gripperEnabled, gripper } = stateRef.current
+    const g = gripperEnabled ? gripper : null
+    const jointResults = analyzeJoints(joints, loadMass, g)
+    const payloadResults = maxPayload(joints, loadMass, g)
+    setResults({ joints: jointResults, payload: payloadResults })
   }, [joints, loadMass, gripperEnabled, gripper])
 
   const updateJoint = useCallback((index, field, value) => {
