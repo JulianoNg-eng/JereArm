@@ -83,7 +83,7 @@ export default function Results({ results }) {
             <div style={{ ...MONO, fontSize: 13, padding: '8px 8px 2px', color: '#e0e0e0', fontWeight: 600 }}>
               Limiting joint: J{results.payload.limiting_joint}
               {' '}&mdash;{' '}
-              max payload <span style={{ color: '#4caf50' }}>{results.payload.max_load.toFixed(2)} kg</span>
+              max payload <span style={{ color: '#4caf50' }}>{results.payload.max_load === null ? '∞' : results.payload.max_load.toFixed(2) + ' kg'}</span>
             </div>
           </div>
         </div>
