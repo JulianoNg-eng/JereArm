@@ -6,18 +6,18 @@ import Results from './components/Results'
 import { analyzeJoints, maxPayload } from './physics'
 
 const DEFAULT_JOINT = {
-  motor_torque: 0,
-  motor_mass: 0,
-  arm_length: 0,
-  arm_mass: 0,
-  gear_mass: 0,
+  motor_torque: 25,
+  motor_mass: 2.0,
+  arm_length: 30,
+  arm_mass: 0.3,
+  gear_mass: 0.3,
   gear_type: 'cycloidal',
-  n_lobes: null,
-  n_rollers: null,
+  n_lobes: 21,
+  n_rollers: 22,
   n_ring: null,
   n_sun: null,
   n_teeth: null,
-  efficiency: 0,
+  efficiency: 0.90,
   angle: 0,
 }
 
@@ -27,9 +27,9 @@ function makeJoint() {
 
 export default function App() {
   const [joints, setJoints] = useState([makeJoint(), makeJoint()])
-  const [loadMass, setLoadMass] = useState(0)
+  const [loadMass, setLoadMass] = useState(1.0)
   const [gripperEnabled, setGripperEnabled] = useState(false)
-  const [gripper, setGripper] = useState({ servo_mass: 0, gripper_mass: 0, gripper_length: 0 })
+  const [gripper, setGripper] = useState({ servo_mass: 0.2, gripper_mass: 0.15, gripper_length: 8 })
   const [results, setResults] = useState(null)
 
   const stateRef = useRef()
@@ -63,9 +63,9 @@ export default function App() {
 
   const resetAll = () => {
     setJoints([makeJoint(), makeJoint()])
-    setLoadMass(0)
+    setLoadMass(1.0)
     setGripperEnabled(false)
-    setGripper({ servo_mass: 0, gripper_mass: 0, gripper_length: 0 })
+    setGripper({ servo_mass: 0.2, gripper_mass: 0.15, gripper_length: 8 })
   }
 
   const saveToStorage = () => {
