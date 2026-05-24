@@ -81,13 +81,32 @@ export function analyzeJoints(joints, loadMass, gripper = null) {
   })
 }
 
+// --- Real-world adjustment factors ---
+// dynamicFactor: accounts for inertial/acceleration loads (e.g. 1.5 = 50% extra load during motion)
+// derateFactor: accounts for motor thermal limits and voltage sag (e.g. 0.6 = 40% torque reduction)
+
+export function applyRealWorldFactors(results, dynamicFactor = 1.5, derateFactor = 0.6) {
+  return results.map(r => {
+    const adjustedRequired = r.required_torque * dynamicFactor
+    const adjustedEffective = r.effective_torque * derateFactor
+    const margin = ((adjustedEffective - adjustedRequired) / adjustedEffective) * 100
+    return {
+      ...r,
+      required_torque: adjustedRequired,
+      effective_torque: adjustedEffective,
+      margin,
+      rating: safetyRating(margin),
+      passes: adjustedEffective >= adjustedRequired,
+    }
+  })
+}
+
 // --- Max payload ---
 
-export function maxPayload(joints, loadMass, gripper = null) {
-  const structural = analyzeJoints(joints, loadMass, gripper)
+export function maxPayload(adjustedResults, joints, loadMass, gripper = null) {
   const gripperLen = gripper ? gripper.gripper_length / 100.0 : 0.0
 
-  const perJoint = structural.map((result, i) => {
+  const perJoint = adjustedResults.map((result, i) => {
     const chain = joints.slice(i)
     let tipX = chain.reduce((sum, j) => sum + (j.arm_length / 100.0) * Math.sin(j.angle * Math.PI / 180), 0)
     tipX = Math.abs(tipX) + gripperLen / 2.0

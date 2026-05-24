@@ -53,8 +53,22 @@ const TD = ({ children, style }) => (
   </td>
 )
 
+function Slider({ label, value, min, max, step, onChange, tooltip }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <span style={{ color: '#aaa', fontSize: 13, whiteSpace: 'nowrap', minWidth: 160 }}
+        title={tooltip}>{label} <span style={{ color: '#555', fontSize: 11 }}>ⓘ</span></span>
+      <input type="range" min={min} max={max} step={step} value={value}
+        onChange={e => onChange(parseFloat(e.target.value))}
+        style={{ flex: 1 }} />
+      <span style={{ color: '#ccc', fontSize: 13, fontFamily: 'monospace', minWidth: 34, textAlign: 'right' }}>{value.toFixed(1)}</span>
+    </div>
+  )
+}
+
 export default function JointTable({
   joints, loadMass, gripperEnabled, gripper,
+  dynamicFactor, derateFactor, onDynamicFactorChange, onDerateFactorChange,
   onNumJointsChange, onUpdateJoint, onLoadMassChange,
   onGripperToggle, onGripperChange,
   onSaveToStorage, onSaveToFile, onLoadFromFile, onReset,
@@ -148,6 +162,22 @@ export default function JointTable({
         <input type="number" value={loadMass} step={0.1} min={0}
           onChange={e => onLoadMassChange(parseFloat(e.target.value) || 0)}
           style={{ width: 80 }} />
+      </div>
+
+      {/* Real-world factors */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <Slider
+          label="Dynamic load factor"
+          value={dynamicFactor}
+          min={1.0} max={3.0} step={0.1}
+          onChange={onDynamicFactorChange}
+          tooltip="Multiplies required torque to account for inertial and acceleration loads during motion. 1.5 = 50% extra load." />
+        <Slider
+          label="Motor derate factor"
+          value={derateFactor}
+          min={0.4} max={1.0} step={0.1}
+          onChange={onDerateFactorChange}
+          tooltip="Reduces effective torque to account for motor heating and voltage sag under continuous load. 0.6 = 40% reduction." />
       </div>
 
       {/* Gripper toggle */}

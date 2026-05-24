@@ -3,7 +3,7 @@ import './App.css'
 import JointTable from './components/JointTable'
 import ArmCanvas from './components/ArmCanvas'
 import Results from './components/Results'
-import { analyzeJoints, maxPayload } from './physics'
+import { analyzeJoints, applyRealWorldFactors, maxPayload } from './physics'
 
 const DEFAULT_JOINT = {
   motor_torque: 25,
@@ -28,21 +28,24 @@ function makeJoint() {
 export default function App() {
   const [joints, setJoints] = useState([makeJoint(), makeJoint()])
   const [loadMass, setLoadMass] = useState(1.0)
+  const [dynamicFactor, setDynamicFactor] = useState(1.5)
+  const [derateFactor, setDerateFactor] = useState(0.6)
   const [gripperEnabled, setGripperEnabled] = useState(false)
   const [gripper, setGripper] = useState({ servo_mass: 0.2, gripper_mass: 0.15, gripper_length: 8 })
   const [results, setResults] = useState(null)
 
   const stateRef = useRef()
-  stateRef.current = { joints, loadMass, gripperEnabled, gripper }
+  stateRef.current = { joints, loadMass, dynamicFactor, derateFactor, gripperEnabled, gripper }
 
   // Auto-calculate on any input change
   useEffect(() => {
-    const { joints, loadMass, gripperEnabled, gripper } = stateRef.current
+    const { joints, loadMass, dynamicFactor, derateFactor, gripperEnabled, gripper } = stateRef.current
     const g = gripperEnabled ? gripper : null
-    const jointResults = analyzeJoints(joints, loadMass, g)
-    const payloadResults = maxPayload(joints, loadMass, g)
-    setResults({ joints: jointResults, payload: payloadResults })
-  }, [joints, loadMass, gripperEnabled, gripper])
+    const rawResults = analyzeJoints(joints, loadMass, g)
+    const adjustedResults = applyRealWorldFactors(rawResults, dynamicFactor, derateFactor)
+    const payloadResults = maxPayload(adjustedResults, joints, loadMass, g)
+    setResults({ joints: adjustedResults, payload: payloadResults })
+  }, [joints, loadMass, dynamicFactor, derateFactor, gripperEnabled, gripper])
 
   const updateJoint = useCallback((index, field, value) => {
     setJoints(prev => prev.map((j, i) => i === index ? { ...j, [field]: value } : j))
@@ -64,6 +67,8 @@ export default function App() {
   const resetAll = () => {
     setJoints([makeJoint(), makeJoint()])
     setLoadMass(1.0)
+    setDynamicFactor(1.5)
+    setDerateFactor(0.6)
     setGripperEnabled(false)
     setGripper({ servo_mass: 0.2, gripper_mass: 0.15, gripper_length: 8 })
   }
@@ -113,6 +118,10 @@ export default function App() {
           onNumJointsChange={handleNumJointsChange}
           onUpdateJoint={updateJoint}
           onLoadMassChange={setLoadMass}
+          dynamicFactor={dynamicFactor}
+          derateFactor={derateFactor}
+          onDynamicFactorChange={setDynamicFactor}
+          onDerateFactorChange={setDerateFactor}
           onGripperToggle={setGripperEnabled}
           onGripperChange={(field, val) => setGripper(g => ({ ...g, [field]: val }))}
           onSaveToStorage={saveToStorage}
