@@ -74,12 +74,12 @@ export default function App() {
   }
 
   const saveToStorage = () => {
-    localStorage.setItem('robotics_sim', JSON.stringify({ joints, loadMass, gripperEnabled, gripper }))
+    localStorage.setItem('robotics_sim', JSON.stringify({ joints, loadMass, dynamicFactor, derateFactor, gripperEnabled, gripper }))
   }
 
   const saveToFile = () => {
     const blob = new Blob(
-      [JSON.stringify({ joints, loadMass, gripperEnabled, gripper }, null, 2)],
+      [JSON.stringify({ joints, loadMass, dynamicFactor, derateFactor, gripperEnabled, gripper }, null, 2)],
       { type: 'application/json' }
     )
     const url = URL.createObjectURL(blob)
@@ -99,6 +99,8 @@ export default function App() {
         const data = JSON.parse(ev.target.result)
         setJoints(data.joints)
         setLoadMass(data.loadMass)
+        if (data.dynamicFactor != null) setDynamicFactor(data.dynamicFactor)
+        if (data.derateFactor != null) setDerateFactor(data.derateFactor)
         setGripperEnabled(data.gripperEnabled)
         setGripper(data.gripper)
       } catch (_) {}
